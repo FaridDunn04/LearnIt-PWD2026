@@ -5,11 +5,128 @@
 // Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
 
 generator client {
-  provider = "prisma-client"
-  output   = "../generated/prisma"
+  provider = "prisma-client-js"
 }
 
 datasource db {
-  provider = "mysql"
+  provider = "postgresql"
   url      = env("DATABASE_URL")
+}
+
+enum Role {
+  admin
+  user
+}
+
+enum AttemptStatus {
+  ongoing
+  completed
+}
+
+model User {
+  id         BigInt   @id @default(autoincrement())
+  nama       String   @db.VarChar(100)
+  email      String   @unique @db.VarChar(150)
+  password   String   @db.VarChar(255)
+  role       Role     @default(user)
+  created_at DateTime @default(now()) @map("created_at")
+  updated_at DateTime @updatedAt @map("updated_at")
+
+  packages Package[]
+  attempts Attempt[]
+
+  @@map("users")
+}
+
+model Package {
+  id           BigInt   @id @default(autoincrement())
+  judul        String   @db.VarChar(150)
+  kategori     String   @db.VarChar(50)
+  deskripsi    String?  @db.Text
+  durasi_menit Int
+  is_published Boolean  @default(false)
+  created_by   BigInt
+  created_at   DateTime @default(now()) @map("created_at")
+  updated_at   DateTime @updatedAt @map("updated_at")
+
+  creator   User       @relation(fields: [created_by], references: [id])
+  questions Question[]
+  attempts  Attempt[]
+
+  @@index([kategori])
+  @@index([is_published])
+  @@map("packages")
+}
+
+model Question {
+  id            BigInt   @id @default(autoincrement())
+  package_id    BigInt
+  nomor_urut    Int
+  pertanyaan    String   @db.Text
+  kunci_jawaban String   @db.Char(1)
+  pembahasan    String?  @db.Text
+  bobot         Int      @default(1)
+  created_at    DateTime @default(now()) @map("created_at")
+  updated_at    DateTime @updatedAt @map("updated_at")
+
+  package         Package         @relation(fields: [package_id], references: [id], onDelete: Cascade)
+  options         Option[]
+  attempt_answers AttemptAnswer[]
+
+  @@index([package_id])
+  @@map("questions")
+}
+
+model Option {
+  id          BigInt @id @default(autoincrement())
+  question_id BigInt
+  label       String @db.Char(1)
+  teks        String @db.Text
+
+  question Question @relation(fields: [question_id], references: [id], onDelete: Cascade)
+
+  @@index([question_id])
+  @@map("options")
+}
+
+model Attempt {
+  id                 BigInt        @id @default(autoincrement())
+  user_id            BigInt
+  package_id         BigInt
+  waktu_mulai        DateTime      @db.Timestamp()
+  waktu_selesai      DateTime?     @db.Timestamp()
+  status             AttemptStatus @default(ongoing)
+  violation_count    Int           @default(0)
+  termination_reason String?       @db.VarChar(50)
+  jumlah_benar       Int           @default(0)
+  jumlah_salah       Int           @default(0)
+  jumlah_kosong      Int           @default(0)
+  skor               Decimal       @default(0.00) @db.Decimal(5, 2)
+  created_at         DateTime      @default(now()) @map("created_at")
+  updated_at         DateTime      @updatedAt @map("updated_at")
+
+  user            User            @relation(fields: [user_id], references: [id])
+  package         Package         @relation(fields: [package_id], references: [id])
+  attempt_answers AttemptAnswer[]
+
+  @@index([user_id])
+  @@index([package_id])
+  @@map("attempts")
+}
+
+model AttemptAnswer {
+  id           BigInt   @id @default(autoincrement())
+  attempt_id   BigInt
+  question_id  BigInt
+  jawaban_user String?  @db.Char(1)
+  is_doubtful  Boolean  @default(false)
+  is_correct   Boolean?
+
+  attempt  Attempt  @relation(fields: [attempt_id], references: [id], onDelete: Cascade)
+  question Question @relation(fields: [question_id], references: [id], onDelete: Cascade)
+
+  @@unique([attempt_id, question_id])
+  @@index([attempt_id])
+  @@index([question_id])
+  @@map("attempt_answers")
 }
