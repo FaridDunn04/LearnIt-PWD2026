@@ -1,1 +1,25 @@
 @import "tailwindcss";
+
+@theme {
+  /* Warna Utama LearnIt */
+  --color-canvas: #FDFBF7;       /* Background Utama */
+  --color-surface: #FFFFFF;      /* Card / Surface */
+  --color-primary: #1E5B53;      /* Deep Teal - Tombol Utama & Aktif */
+  --color-primary-hover: #164640;/* Deep Teal lebih gelap saat hover */
+  --color-ink: #182B29;          /* Hijau kehitaman gelap - Teks Utama */
+  --color-ink-muted: #526663;    /* Teks sekunder / deskripsi */
+
+  /* Badge, Ikon, & Kategori */
+  --color-pastel-green: #C7E8CA;
+  --color-pastel-yellow: #FDE68A;
+  --color-pastel-pink: #FBCFE8;
+  --color-pastel-purple: #DDD6FE;
+}
+
+@layer base {
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    -webkit-font-smoothing: antialiased;
+  }
+}
