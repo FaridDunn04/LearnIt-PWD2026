@@ -13,7 +13,7 @@ const corsOptions = {
 
     credentials :true,
     methods: ['GET','POST','PUT','PATCH','DELETE','OPTIONS'],
-    allowedHeaders : ['Content-Type', 'Authorization'],
+    allowedHeaders : ['Content-Type','Authorization'],
 };
 
 module.exports= corsOptions;

@@ -5,7 +5,7 @@ const {errorResponse} = require('../utils/response.util');
 const authenticate = (req,res,next) => {
     const authHeader =req.headers.authorization;
 
-    if(!authHeader || !authHeader.startsWih('Bearer ')){
+    if(!authHeader || !authHeader.startsWith('Bearer ')){
         return errorResponse(res,401,'Akses di tolak. Token tidak di temukan');
     }
 

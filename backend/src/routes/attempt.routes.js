@@ -1,0 +1,40 @@
+const express = require('express');
+const {
+  saveAnswer,
+  reportViolation,
+  submitAttempt,
+  getHistory,
+  getResult,
+} = require('../controllers/attempt.controller');
+const authenticate = require('../middlewares/auth.middleware');
+const authorizeRole = require('../middlewares/role.middleware');
+const validateBody = require('../middlewares/validate.middleware');
+
+const router = express.Router();
+
+const VALID_OPTIONS = ['A', 'B', 'C', 'D', 'E'];
+
+const validateAnswer = (body) => {
+  const errors = [];
+  if (!body.question_id) {
+    errors.push('question_id wajib diisi.');
+  }
+  if (
+    body.jawaban_user !== null &&
+    body.jawaban_user !== undefined &&
+    !VALID_OPTIONS.includes(String(body.jawaban_user).toUpperCase())
+  ) {
+    errors.push('jawaban_user harus A, B, C, D, E, atau null.');
+  }
+  return errors;
+};
+
+router.use(authenticate, authorizeRole('user'));
+
+router.get('/history', getHistory);
+router.put('/:id/answer', validateBody(validateAnswer), saveAnswer);
+router.post('/:id/violation', reportViolation);
+router.post('/:id/submit', submitAttempt);
+router.get('/:id/result', getResult);
+
+module.exports = router;

@@ -12,4 +12,14 @@ const validateBody = (validator) => {
   };
 };
 
-module.exports = validateBody;
+const validateIdParam = (req, res, next) => {
+  if (!/^\d+$/.test(req.params.id)) {
+    return errorResponse(res, 400, 'Parameter ID tidak valid.');
+  }
+  next();
+};
+
+module.exports = {
+    validateBody,
+    validateIdParam,
+}
