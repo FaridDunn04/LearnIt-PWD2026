@@ -5,6 +5,8 @@ const authorizeRole = (...allowedRoles) => {
         if(!req.user ||!allowedRoles.includes(req.user.role)){
             return errorResponse(res,403,'Akses ditolak, Anda tidak memiliki Izin.');
         }
+
+        
         next();
     };
 };
