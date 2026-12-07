@@ -21,7 +21,7 @@ export default function Navbar() {
         }}
         className={`pointer-events-auto mx-auto rounded-full transition-all duration-500 ${
           isScrolled
-            ? 'max-w-4xl bg-white/95 backdrop-blur-xl px-5 py-2.5 shadow-[0_12px_32px_-8px_rgba(20,54,43,0.14)] ring-1 ring-primary/15 hover:shadow-[0_16px_36px_-8px_rgba(20,54,43,0.2)] hover:ring-primary/30'
+            ? 'max-w-4xl bg-white/95 backdrop-blur-xl px-5 py-2.5 shadow-[0_12px_32px_-8px_rgba(27,34,166,0.14)] ring-1 ring-primary/15 hover:shadow-[0_16px_36px_-8px_rgba(27,34,166,0.2)] hover:ring-primary/30'
             : 'max-w-7xl bg-transparent px-4 py-2.5 shadow-none ring-1 ring-transparent'
         }`}
       >
@@ -32,7 +32,7 @@ export default function Navbar() {
               <BookOpen className="w-4 h-4" />
             </div>
             <span className="text-xl font-extrabold text-ink tracking-tight group-hover:text-primary transition-colors duration-200">
-              Learn<span className="text-primary">It</span>
+              Learn<span className="text-primary-hover">It</span>
             </span>
           </Link>
 
@@ -40,19 +40,19 @@ export default function Navbar() {
           <div className="hidden md:flex items-center gap-1.5 text-sm font-semibold text-ink-muted">
             <a
               href="#fitur"
-              className="px-4 py-1.5 rounded-full hover:text-primary hover:bg-emerald-500/15 active:scale-95 transition-all duration-200"
+              className="px-4 py-1.5 rounded-full hover:text-primary hover:bg-pastel-blue/70 active:scale-95 transition-all duration-200"
             >
               Fitur Unggulan
             </a>
             <a
               href="#cara-kerja"
-              className="px-4 py-1.5 rounded-full hover:text-primary hover:bg-emerald-500/15 active:scale-95 transition-all duration-200"
+              className="px-4 py-1.5 rounded-full hover:text-primary hover:bg-pastel-blue/70 active:scale-95 transition-all duration-200"
             >
               Cara Kerja
             </a>
             <a
               href="#paket"
-              className="px-4 py-1.5 rounded-full hover:text-primary hover:bg-emerald-500/15 active:scale-95 transition-all duration-200"
+              className="px-4 py-1.5 rounded-full hover:text-primary hover:bg-pastel-blue/70 active:scale-95 transition-all duration-200"
             >
               Paket Tryout
             </a>
@@ -62,7 +62,7 @@ export default function Navbar() {
           <div className="flex items-center gap-2 shrink-0">
             <Link
               to="/login"
-              className="px-4 py-2 text-sm font-semibold text-ink-muted hover:text-primary hover:bg-emerald-500/15 rounded-full active:scale-95 transition-all duration-200"
+              className="px-4 py-2 text-sm font-semibold text-ink-muted hover:text-primary hover:bg-pastel-blue/70 rounded-full active:scale-95 transition-all duration-200"
             >
               Masuk
             </Link>
