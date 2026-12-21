@@ -2,18 +2,18 @@
 
 @theme {
   /* Warna Utama LearnIt */
-  --color-canvas: #FDFBF7;       /* Background Utama */
-  --color-surface: #FFFFFF;      /* Card / Surface */
-  --color-primary: #1E5B53;      /* Deep Teal - Tombol Utama & Aktif */
-  --color-primary-hover: #164640;/* Deep Teal lebih gelap saat hover */
-  --color-ink: #182B29;          /* Hijau kehitaman gelap - Teks Utama */
-  --color-ink-muted: #526663;    /* Teks sekunder / deskripsi */
+    --color-canvas: #F7FAFF;          /* Background Utama (Putih kebiruan sangat lembut) */
+    --color-surface: #FFFFFF;         /* Card / Surface */
+    --color-primary: #1B22A6;         /* Egyptian Blue - Tombol Utama & Aksen Utama */
+    --color-primary-hover: #456AFF;   /* Blue Titmouse - Hover & Aksen Cerah */
+    --color-ink: #111652;             /* Navy Gelap - Teks Utama agar kontras & nyaman dibaca */
+    --color-ink-muted: #535D82;       /* Slate Blue - Teks sekunder / deskripsi */
 
-  /* Badge, Ikon, & Kategori */
-  --color-pastel-green: #C7E8CA;
-  --color-pastel-yellow: #FDE68A;
-  --color-pastel-pink: #FBCFE8;
-  --color-pastel-purple: #DDD6FE;
+    /* Badge, Ikon, & Kategori Pastel */
+    --color-pastel-blue: #DEEDFF;     /* Calcareous Sinter */
+    --color-pastel-sky: #9EB3FF;      /* Truesky Gloxym */
+    --color-pastel-pink: #FFBFEC;     /* Pink Quartz */
+    --color-pastel-yellow: #FFFCDE;   /* Spring Heat */
 }
 
 @layer base {
