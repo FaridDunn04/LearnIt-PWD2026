@@ -15,12 +15,18 @@ datasource db {
 
 enum Role {
   admin
+  dosen
   user
 }
 
 enum AttemptStatus {
   ongoing
   completed
+}
+
+enum PackageVisibility {
+  public
+  private
 }
 
 model User {
@@ -32,29 +38,71 @@ model User {
   created_at DateTime @default(now()) @map("created_at")
   updated_at DateTime @updatedAt @map("updated_at")
 
-  packages Package[]
-  attempts Attempt[]
+  classes           Class[]
+  class_memberships ClassMember[]
+  packages          Package[]
+  attempts          Attempt[]
 
   @@map("users")
 }
 
+model Class {
+  id          BigInt   @id @default(autoincrement())
+  nama_kelas  String   @db.VarChar(150)
+  deskripsi   String?  @db.Text
+  kode_gabung String   @unique @db.VarChar(20)
+  created_by  BigInt
+  created_at  DateTime @default(now()) @map("created_at")
+  updated_at  DateTime @updatedAt @map("updated_at")
+
+  creator  User          @relation(fields: [created_by], references: [id])
+  members  ClassMember[]
+  packages Package[]
+
+  @@map("classes")
+}
+
+model ClassMember {
+  id        BigInt   @id @default(autoincrement())
+  class_id  BigInt
+  user_id   BigInt
+  joined_at DateTime @default(now())
+
+  class Class @relation(fields: [class_id], references: [id], onDelete: Cascade)
+  user  User  @relation(fields: [user_id], references: [id], onDelete: Cascade)
+
+  @@unique([class_id, user_id])
+  @@index([class_id])
+  @@index([user_id])
+  @@map("class_members")
+}
+
 model Package {
-  id           BigInt   @id @default(autoincrement())
-  judul        String   @db.VarChar(150)
-  kategori     String   @db.VarChar(50)
-  deskripsi    String?  @db.Text
-  durasi_menit Int
-  is_published Boolean  @default(false)
-  created_by   BigInt
-  created_at   DateTime @default(now()) @map("created_at")
-  updated_at   DateTime @updatedAt @map("updated_at")
+  id              BigInt            @id @default(autoincrement())
+  judul           String            @db.VarChar(150)
+  kategori        String            @db.VarChar(50)
+  deskripsi       String?           @db.Text
+  durasi_menit    Int
+  is_published    Boolean           @default(false)
+  visibility      PackageVisibility @default(public)
+  class_id        BigInt?
+  max_attempts    Int?
+  start_time      DateTime?         @db.Timestamp()
+  end_time        DateTime?         @db.Timestamp()
+  show_discussion Boolean           @default(true)
+  created_by      BigInt
+  created_at      DateTime          @default(now()) @map("created_at")
+  updated_at      DateTime          @updatedAt @map("updated_at")
 
   creator   User       @relation(fields: [created_by], references: [id])
+  class     Class?     @relation(fields: [class_id], references: [id], onDelete: Cascade)
   questions Question[]
   attempts  Attempt[]
 
   @@index([kategori])
   @@index([is_published])
+  @@index([visibility])
+  @@index([class_id])
   @@map("packages")
 }
 
