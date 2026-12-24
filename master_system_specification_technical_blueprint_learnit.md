@@ -8,8 +8,8 @@
 > Dokumen ini adalah **Single Source of Truth** untuk pengembangan aplikasi **LearnIt**. Sebelum membuat file baru, mengubah kode, atau memodifikasi skema database, **AI Agent dan Developer WAJIB mematuhi aturan mutlak di bawah ini**:
 > 1. **Penulisan Brand:** Gunakan penulisan **`LearnIt`** (`L` kapital, `I` kapital) secara konsisten di seluruh UI, dokumentasi, dan pesan sistem.
 > 2. **Arsitektur & Stack Terkunci:** Dilarang mengganti stack yang sudah ditetapkan:
->    * `backend/`: Node.js, Express.js (RESTful API), Prisma ORM v6, `jsonwebtoken`, `bcryptjs`.
->    * `frontend/`: React (Vite), Tailwind CSS, Axios, React Router DOM, Zustand.
+>    * `backend/`: Node.js, Express.js (RESTful API), Prisma ORM v6, `jsonwebtoken`, `bcryptjs`, `nodemailer`, `google-auth-library`.
+>    * `frontend/`: React (Vite), Tailwind CSS, Axios, React Router DOM, Zustand, `@react-oauth/google`.
 > 3. **Zero Trust & Keamanan Ujian:** Endpoint saat ujian berlangsung (`status = 'ongoing'`) **HARAM** mengirimkan `kunci_jawaban` dan `pembahasan` ke browser. Jika paket memiliki `show_discussion = false`, pembahasan tetap disembunyikan meskipun ujian sudah `completed`. Perhitungan skor, validasi jadwal, batas percobaan, dan pencatatan jumlah pelanggaran (`violation_count`) mutlak disimpan dan diverifikasi di *backend*.
 > 4. **Aturan Anti-Cheating (Tab/Focus Loss):** Peserta yang meninggalkan halaman ujian / berpindah tab / keluar browser maksimal **3 kali** akan langsung dihentikan ujiannya (*force auto-submit*). Hitungan pelanggaran wajib tersimpan di database agar tidak ter-reset saat *refresh* halaman.
 > 5. **Isolasi Akses RBAC (3 Tier):** Seluruh endpoint sensitif wajib dilindungi middleware JWT & RBAC (`admin`, `dosen`, `user`). Role **`dosen`** hanya boleh mengakses, mengubah, dan menghapus kelas, paket, serta soal yang memiliki `created_by = req.user.id`.
@@ -43,8 +43,11 @@ Sistem menyediakan pengalaman pengerjaan soal secara *real-time* tanpa memuat ul
 ## 2. FUNCTIONAL REQUIREMENTS (FR)
 
 ### 2.1 Modul Autentikasi & Otorisasi
-* **[FR-01] Registrasi Akun Peserta:** Pendaftaran dengan `nama`, `email` (unik), dan `password` (minimal 8 karakter, di-hash `bcryptjs` salt rounds ≥ 10). Role default saat registrasi adalah `user`. Pembuatan/peningkatan akun menjadi `dosen` hanya dapat dilakukan oleh `admin`.
-* **[FR-02] Login & Penerbitan Token JWT:** Validasi kredensial dan penerbitan JWT dengan *payload* `{ id, email, role }`.
+* **[FR-01] Registrasi Akun Peserta (Dual Method — OTP Email & Google OAuth):**
+  * **Metode 1 (Registrasi Manual + OTP Email):** Pendaftaran dengan `nama`, `email` (unik), dan `password` (minimal 8 karakter, di-hash `bcryptjs` salt rounds ≥ 10). Sistem mengirim **kode OTP 6 digit** ke email pendaftar melalui `nodemailer` dan menyimpan data sementara di `email_verifications` (masa berlaku 5–10 menit, maksimal 5 kali percobaan salah). Akun baru benar-benar masuk ke tabel `users` hanya setelah OTP terverifikasi.
+  * **Metode 2 (Registrasi / Masuk via Google — Tanpa OTP):** Pengguna menekan tombol **"Lanjutkan dengan Google"**. Backend memverifikasi Google ID Token via `google-auth-library` (`email_verified === true`), lalu otomatis mendaftarkan akun baru (tanpa OTP dan tanpa password) atau langsung login jika email sudah terdaftar.
+  * Role default untuk kedua metode adalah `user`. Pembuatan/peningkatan akun menjadi `dosen` hanya dapat dilakukan oleh `admin`.
+* **[FR-02] Login & Penerbitan Token JWT:** Mendukung login email/password maupun login Google, lalu menerbitkan JWT dengan *payload* `{ id, email, role }`. Akun yang terdaftar via Google (`password = null`) diarahkan untuk masuk menggunakan tombol Google.
 * **[FR-03] Role-Based Access Control (RBAC 3 Tier):** Middleware backend (`auth.middleware.js` & `role.middleware.js`) serta *Route Guards* frontend (`ProtectedRoute.jsx`, `AdminRoute.jsx`, `DosenRoute.jsx`, `GuestRoute.jsx`) memisahkan hak akses `admin`, `dosen`, dan `user`.
 
 ### 2.2 Modul Manajemen Kelas (Dosen & Admin)
@@ -98,7 +101,7 @@ Sistem menyediakan pengalaman pengerjaan soal secara *real-time* tanpa memuat ul
 
 ### 4.1 Area Publik & Autentikasi
 1. **Landing Page (`/`)**: Navbar `LearnIt`, Hero Section dual-mode (Tryout SNBT & Ujian Kampus), keunggulan platform, pratinjau paket publik, footer.
-2. **Login (`/login`) & Registrasi (`/register`)**: `GuestRoute`, redirect otomatis sesuai role (`/admin/dashboard`, `/dosen/dashboard`, atau `/dashboard`).
+2. **Login (`/login`) & Registrasi (`/register`)**: `GuestRoute`, tombol **"Lanjutkan dengan Google"** (auto-daftar/login tanpa OTP), form manual email & password (khusus registrasi manual berlanjut ke langkah **Verifikasi OTP 6 Digit** dengan tombol *Kirim Ulang OTP* cooldown 60 detik), serta redirect otomatis sesuai role (`/admin/dashboard`, `/dosen/dashboard`, atau `/dashboard`).
 
 ### 4.2 Tampilan Sisi Peserta / Mahasiswa (`role: user`)
 1. **Dashboard Peserta (`/dashboard`)**: Statistik ringkasan, kartu *"Lanjutkan Ujian"*, tombol cepat *"Gabung Kelas"*, dan pintasan 3 paket SNBT terbaru.
@@ -125,7 +128,7 @@ Sistem menyediakan pengalaman pengerjaan soal secara *real-time* tanpa memuat ul
 
 ## 5. DESAIN BASIS DATA (ERD & SKEMA TABEL)
 
-Sistem menggunakan basis data relasional (PostgreSQL / MySQL) dengan **Prisma ORM** terdiri dari **8 entitas utama**:
+Sistem menggunakan basis data relasional (PostgreSQL / MySQL) dengan **Prisma ORM** terdiri dari **9 entitas utama**:
 
 ### 5.1 Kardinalitas Relasi
 * `users (1)` $\longrightarrow$ `(M) classes` (`created_by`)
@@ -146,10 +149,24 @@ Sistem menggunakan basis data relasional (PostgreSQL / MySQL) dengan **Prisma OR
 | `id` | `BIGINT` | `PRIMARY KEY`, `AUTO_INCREMENT` |
 | `nama` | `VARCHAR(100)` | `NOT NULL` |
 | `email` | `VARCHAR(150)` | `UNIQUE`, `NOT NULL`, `INDEX` |
-| `password` | `VARCHAR(255)` | `NOT NULL` — Hash bcryptjs |
+| `password` | `VARCHAR(255)` | `NULLABLE` — Hash bcryptjs (`NULL` jika daftar via Google) |
+| `google_id` | `VARCHAR(100)` | `UNIQUE`, `NULLABLE` — Sub ID unik dari Google OAuth |
 | `role` | `ENUM('admin', 'dosen', 'user')` | `NOT NULL`, `DEFAULT 'user'` |
 | `created_at` | `TIMESTAMP` | `DEFAULT CURRENT_TIMESTAMP` |
 | `updated_at` | `TIMESTAMP` | `ON UPDATE CURRENT_TIMESTAMP` |
+
+#### 1b. Tabel `email_verifications` (BARU — Penyimpanan Sementara OTP Registrasi Manual)
+| Kolom | Tipe Data | Constraint & Keterangan |
+| :--- | :--- | :--- |
+| `id` | `BIGINT` | `PRIMARY KEY`, `AUTO_INCREMENT` |
+| `user_id` | `BIGINT` | `NULLABLE`, `FOREIGN KEY` $\rightarrow$ `users.id` (`ON DELETE CASCADE`), `INDEX` — Opsional jika verifikasi untuk akun yang sudah ada |
+| `nama` | `VARCHAR(100)` | `NOT NULL` |
+| `email` | `VARCHAR(150)` | `UNIQUE`, `NOT NULL`, `INDEX` — Email pendaftar |
+| `password_hash` | `VARCHAR(255)` | `NOT NULL` — Hash bcryptjs |
+| `otp_hash` | `VARCHAR(255)` | `NOT NULL` — Hash kode OTP 6 digit |
+| `expires_at` | `TIMESTAMP` | `NOT NULL` — Batas waktu kedaluwarsa OTP (5–10 menit) |
+| `failed_attempts` | `INT` | `NOT NULL`, `DEFAULT 0` — Batas percobaan salah (maksimal 5) |
+| `created_at` | `TIMESTAMP` | `DEFAULT CURRENT_TIMESTAMP` |
 
 #### 2. Tabel `classes` (BARU)
 | Kolom | Tipe Data | Constraint & Keterangan |
@@ -202,7 +219,9 @@ Format respons standar: `{ success, message, data }`.
 ### 6.1 Endpoint Autentikasi & User
 | Method | Endpoint | Akses | Keterangan |
 | :--- | :--- | :--- | :--- |
-| `POST` | `/api/auth/register` | Publik | `{ nama, email, password }` (default role: `user`). |
+| `POST` | `/api/auth/register/request-otp` | Publik | `{ nama, email, password }` $\rightarrow$ kirim OTP 6 digit ke email via `nodemailer`. |
+| `POST` | `/api/auth/register/verify-otp` | Publik | `{ email, otp }` $\rightarrow$ verifikasi OTP, buat akun di `users` (`role: 'user'`), & terbitkan `{ token, user }`. |
+| `POST` | `/api/auth/google` | Publik | `{ credential }` (Google ID Token) $\rightarrow$ verifikasi via Google, auto-register/login tanpa OTP, & terbitkan `{ token, user }`. |
 | `POST` | `/api/auth/login` | Publik | `{ email, password }` $\rightarrow$ `{ token, user }`. |
 | `GET` | `/api/auth/me` | Auth | Profil user aktif. |
 | `GET` | `/api/users` | `admin` | Daftar semua pengguna. |
@@ -258,7 +277,7 @@ LearnIt-PWD2026/
 ├── backend/
 │   ├── prisma/
 │   │   ├── migrations/
-│   │   ├── schema.prisma           # Definisi 8 model + index + @@unique
+│   │   ├── schema.prisma           # Definisi 9 model + index + @@unique
 │   │   └── seed.js                 # Data awal admin, dosen, contoh kelas & SNBT
 │   └── src/
 │       ├── config/
@@ -290,7 +309,8 @@ LearnIt-PWD2026/
 │       │   └── attempt.routes.js
 │       ├── utils/
 │       │   ├── response.util.js
-│       │   └── hash.util.js
+│       │   ├── hash.util.js
+│       │   └── email.util.js       # BARU: Helper nodemailer untuk kirim OTP email
 │       └── index.js
 └── frontend/
     ├── public/
