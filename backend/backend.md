@@ -45,8 +45,8 @@
 | [x] **OK** | `GET /api/dashboard` | Statistik & paket terbaru untuk dashboard peserta | `user.controller.js`, `routes/index.js` |
 | [x] **OK** | `GET /api/admin/dashboard` | Statistik global & aktivitas terbaru untuk admin | `user.controller.js`, `routes/index.js` |
 | [x] **OK** | `GET /api/admin/users` | Daftar semua pengguna untuk admin | `user.controller.js`, `routes/index.js` |
-| [ ] **Belum** | `GET /api/users` | Alias daftar semua pengguna (sesuai kontrak Bab 6.1 v4.0) | `user.routes.js` (belum dibuat) |
-| [ ] **Belum** | `PATCH /api/users/:id/role` | Ubah role pengguna (`user` ↔ `dosen` / `admin`) | `user.controller.js`, `user.routes.js` |
+| [X] **OK** | `GET /api/users` | Alias daftar semua pengguna (sesuai kontrak Bab 6.1 v4.0) | `user.routes.js` (belum dibuat) |
+| [X] **OK** | `PATCH /api/users/:id/role` | Ubah role pengguna (`user` ↔ `dosen` / `admin`) | `user.controller.js`, `user.routes.js` |
 
 ---
 

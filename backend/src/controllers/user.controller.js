@@ -1,5 +1,5 @@
 const prisma = require('../config/database');
-const { successResponse } = require('../utils/response.util');
+const { successResponse, errorResponse } = require('../utils/response.util');
 
 const getUserDashboard = async (req, res, next) => {
   try {
@@ -106,8 +106,46 @@ const getAllUsers = async (req, res, next) => {
   }
 };
 
+const updateUserRole = async (req, res, next) => {
+  try {
+    const userId = BigInt(req.params.id);
+    const adminId = BigInt(req.user.id);
+    const role = req.body.role.trim().toLowerCase();
+
+    const user = await prisma.user.findUnique({
+      where: { id: userId },
+      select: { id: true, nama: true, email: true, role: true },
+    });
+
+    if (!user) {
+      return errorResponse(res, 404, 'Pengguna tidak ditemukan.');
+    }
+
+    if (userId === adminId && role !== 'admin') {
+      return errorResponse(res, 400, 'Tidak dapat mengubah role akun admin yang sedang digunakan.');
+    }
+
+    const updatedUser = await prisma.user.update({
+      where: { id: userId },
+      data: { role },
+      select: {
+        id: true,
+        nama: true,
+        email: true,
+        role: true,
+        updated_at: true,
+      },
+    });
+
+    return successResponse(res, 200, 'Role pengguna berhasil diperbarui.', updatedUser);
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getUserDashboard,
   getAdminDashboard,
   getAllUsers,
+  updateUserRole,
 };
