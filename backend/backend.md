@@ -41,13 +41,13 @@
 | [x] **OK** | `POST /api/auth/register/verify-otp` | Verifikasi OTP, buat akun `users`, terbitkan JWT | `auth.controller.js`, `auth.routes.js` |
 | [x] **OK** | `POST /api/auth/google` | Login / auto-register via Google ID Token tanpa OTP | `auth.controller.js`, `auth.routes.js` |
 | [x] **OK** | `POST /api/auth/login` | Login email & password (menolak akun Google tanpa password) | `auth.controller.js`, `auth.routes.js` |
-| [x] **OK** | `GET /api/auth/me` | Profil user yang sedang login | `auth.controller.js`, `auth.routes.js` |
-| [ ] **Belum** | `POST /api/auth/logout` | Logout & revokasi / blacklist token sesi aktif | `auth.controller.js`, `auth.routes.js` |
-| [ ] **Belum** | `PATCH /api/auth/profile` | Ubah nama profil user yang sedang login | `auth.controller.js`, `auth.routes.js` |
-| [ ] **Belum** | `PATCH /api/auth/password` | Ganti password / atur password pertama kali (akun Google) | `auth.controller.js`, `auth.routes.js` |
-| [ ] **Belum** | `POST /api/auth/forgot-password` | Kirim OTP reset password ke email via `nodemailer` | `auth.controller.js`, `auth.routes.js` |
-| [ ] **Belum** | `POST /api/auth/reset-password` | Verifikasi OTP & simpan password baru | `auth.controller.js`, `auth.routes.js` |
-| [x] **OK** | `GET /api/dashboard` | Statistik & paket terbaru untuk dashboard peserta *(perlu tambah ringkasan ujian kelas aktif)* | `user.controller.js`, `routes/index.js` |
+| [x] **OK** | `GET /api/auth/me` | Profil user yang sedang login (`has_password`, `is_google_linked`) | `auth.controller.js`, `auth.routes.js` |
+| [x] **OK** | `POST /api/auth/logout` | Logout & revokasi / blacklist token sesi aktif | `auth.controller.js`, `auth.routes.js` |
+| [x] **OK** | `PATCH /api/auth/profile` | Ubah nama profil user yang sedang login | `auth.controller.js`, `auth.routes.js` |
+| [x] **OK** | `PATCH /api/auth/password` | Ganti password / atur password pertama kali (akun Google) | `auth.controller.js`, `auth.routes.js` |
+| [x] **OK** | `POST /api/auth/forgot-password` | Kirim OTP reset password ke email via `nodemailer` | `auth.controller.js`, `auth.routes.js` |
+| [x] **OK** | `POST /api/auth/reset-password` | Verifikasi OTP & simpan password baru | `auth.controller.js`, `auth.routes.js` |
+| [x] **OK** | `GET /api/dashboard` | Statistik, paket SNBT publik, & ringkasan `active_class_exams` peserta | `user.controller.js`, `routes/index.js` |
 | [x] **OK** | `GET /api/admin/dashboard` | Statistik global & aktivitas terbaru untuk admin | `user.controller.js`, `routes/index.js` |
 | [x] **OK** | `GET /api/admin/users` | Daftar semua pengguna untuk admin | `user.controller.js`, `routes/index.js` |
 | [X] **OK** | `GET /api/users` | Alias daftar semua pengguna (sesuai kontrak Bab 6.1 v4.0) | `user.routes.js` (belum dibuat) |
@@ -89,11 +89,11 @@
 
 | Status | Method & Endpoint | Keterangan | File Terkait |
 | :--- | :--- | :--- | :--- |
-| [x] **OK** | `POST /api/packages/:id/start` | Mulai/lanjutkan ujian tanpa kunci jawaban — *perlu tambah validasi akses kelas `private`, jadwal (`start_time`/`end_time`), dan `max_attempts`* | `attempt.controller.js`, `package.routes.js` |
-| [ ] **Belum** | `GET /api/attempts/:id` | Ambil ulang sesi ujian aktif (soal tanpa kunci, jawaban tersimpan, `remaining_seconds`, `violation_count`) saat refresh halaman | `attempt.controller.js`, `attempt.routes.js` |
-| [ ] **Belum** | `GET /api/attempts/:id/time` | Sinkronisasi sisa waktu server (*heartbeat*) agar countdown timer akurat | `attempt.controller.js`, `attempt.routes.js` |
+| [x] **OK** | `POST /api/packages/:id/start` | Mulai/lanjutkan ujian tanpa kunci jawaban (validasi kelas `private`, jadwal, & `max_attempts`) | `attempt.controller.js`, `package.routes.js` |
+| [x] **OK** | `GET /api/attempts/:id` | Ambil ulang sesi ujian aktif (soal tanpa kunci, jawaban tersimpan, `remaining_seconds`, `violation_count`) saat refresh halaman | `attempt.controller.js`, `attempt.routes.js` |
+| [x] **OK** | `GET /api/attempts/:id/time` | Sinkronisasi sisa waktu server (*heartbeat*) agar countdown timer akurat | `attempt.controller.js`, `attempt.routes.js` |
 | [x] **OK** | `PUT /api/attempts/:id/answer` | Auto-save jawaban & `is_doubtful` (idempoten `upsert`) | `attempt.controller.js`, `attempt.routes.js` |
 | [x] **OK** | `POST /api/attempts/:id/violation` | Catat pelanggaran fokus & *force auto-submit* di pelanggaran ke-3 | `attempt.controller.js`, `attempt.routes.js` |
 | [x] **OK** | `POST /api/attempts/:id/submit` | Submit ujian + validasi waktu server + hitung skor | `attempt.controller.js`, `attempt.routes.js` |
 | [x] **OK** | `GET /api/attempts/history` | Riwayat ujian peserta yang sudah selesai | `attempt.controller.js`, `attempt.routes.js` |
-| [x] **OK** | `GET /api/attempts/:id/result` | Hasil & pembahasan — *perlu sembunyikan `kunci_jawaban` & `pembahasan` jika `show_discussion === false`* | `attempt.controller.js`, `attempt.routes.js` |
+| [x] **OK** | `GET /api/attempts/:id/result` | Hasil & pembahasan (menyembunyikan `kunci_jawaban` & `pembahasan` jika `show_discussion === false`) | `attempt.controller.js`, `attempt.routes.js` |

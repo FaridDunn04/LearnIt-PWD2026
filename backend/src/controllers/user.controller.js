@@ -4,8 +4,9 @@ const { successResponse, errorResponse } = require('../utils/response.util');
 const getUserDashboard = async (req, res, next) => {
   try {
     const userId = BigInt(req.user.id);
+    const now = new Date();
 
-    const [completedStats, ongoingAttempt, latestPackages] = await Promise.all([
+    const [completedStats, ongoingAttempt, latestPackages, activeClassExams] = await Promise.all([
       prisma.attempt.aggregate({
         where: { user_id: userId, status: 'completed' },
         _count: { id: true },
@@ -27,10 +28,42 @@ const getUserDashboard = async (req, res, next) => {
         },
       }),
       prisma.package.findMany({
-        where: { is_published: true },
+        where: {
+          is_published: true,
+          visibility: 'public',
+        },
         orderBy: { created_at: 'desc' },
         take: 3,
         include: {
+          _count: {
+            select: { questions: true },
+          },
+        },
+      }),
+      prisma.package.findMany({
+        where: {
+          is_published: true,
+          visibility: 'private',
+          class: {
+            members: {
+              some: { user_id: userId },
+            },
+          },
+          OR: [{ end_time: null }, { end_time: { gte: now } }],
+        },
+        orderBy: { start_time: 'asc' },
+        take: 5,
+        select: {
+          id: true,
+          judul: true,
+          kategori: true,
+          durasi_menit: true,
+          max_attempts: true,
+          start_time: true,
+          end_time: true,
+          class: {
+            select: { id: true, nama_kelas: true, kode_gabung: true },
+          },
           _count: {
             select: { questions: true },
           },
@@ -46,6 +79,7 @@ const getUserDashboard = async (req, res, next) => {
       },
       ongoing_attempt: ongoingAttempt,
       latest_packages: latestPackages,
+      active_class_exams: activeClassExams,
     });
   } catch (error) {
     next(error);
