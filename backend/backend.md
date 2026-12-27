@@ -42,7 +42,12 @@
 | [x] **OK** | `POST /api/auth/google` | Login / auto-register via Google ID Token tanpa OTP | `auth.controller.js`, `auth.routes.js` |
 | [x] **OK** | `POST /api/auth/login` | Login email & password (menolak akun Google tanpa password) | `auth.controller.js`, `auth.routes.js` |
 | [x] **OK** | `GET /api/auth/me` | Profil user yang sedang login | `auth.controller.js`, `auth.routes.js` |
-| [x] **OK** | `GET /api/dashboard` | Statistik & paket terbaru untuk dashboard peserta | `user.controller.js`, `routes/index.js` |
+| [ ] **Belum** | `POST /api/auth/logout` | Logout & revokasi / blacklist token sesi aktif | `auth.controller.js`, `auth.routes.js` |
+| [ ] **Belum** | `PATCH /api/auth/profile` | Ubah nama profil user yang sedang login | `auth.controller.js`, `auth.routes.js` |
+| [ ] **Belum** | `PATCH /api/auth/password` | Ganti password / atur password pertama kali (akun Google) | `auth.controller.js`, `auth.routes.js` |
+| [ ] **Belum** | `POST /api/auth/forgot-password` | Kirim OTP reset password ke email via `nodemailer` | `auth.controller.js`, `auth.routes.js` |
+| [ ] **Belum** | `POST /api/auth/reset-password` | Verifikasi OTP & simpan password baru | `auth.controller.js`, `auth.routes.js` |
+| [x] **OK** | `GET /api/dashboard` | Statistik & paket terbaru untuk dashboard peserta *(perlu tambah ringkasan ujian kelas aktif)* | `user.controller.js`, `routes/index.js` |
 | [x] **OK** | `GET /api/admin/dashboard` | Statistik global & aktivitas terbaru untuk admin | `user.controller.js`, `routes/index.js` |
 | [x] **OK** | `GET /api/admin/users` | Daftar semua pengguna untuk admin | `user.controller.js`, `routes/index.js` |
 | [X] **OK** | `GET /api/users` | Alias daftar semua pengguna (sesuai kontrak Bab 6.1 v4.0) | `user.routes.js` (belum dibuat) |
@@ -54,12 +59,13 @@
 
 | Status | Method & Endpoint | Keterangan | File Terkait |
 | :--- | :--- | :--- | :--- |
-| [ ] **Belum** | `GET /api/classes` | Daftar kelas (`admin`: semua, `dosen`: miliknya, `user`: diikuti) | `class.controller.js`, `class.routes.js` |
-| [ ] **Belum** | `POST /api/classes` | Buat kelas baru + generate `kode_gabung` unik | `class.controller.js`, `class.routes.js` |
+| [x] **OK** | `GET /api/classes` | Daftar kelas (`admin`: semua, `dosen`: miliknya, `user`: diikuti) | `class.controller.js`, `class.routes.js` |
+| [x] **OK** | `POST /api/classes` | Buat kelas baru + generate `kode_gabung` unik | `class.controller.js`, `class.routes.js` |
 | [ ] **Belum** | `GET /api/classes/:id` | Detail kelas, paket ujian, anggota & rekap nilai | `class.controller.js`, `class.routes.js` |
 | [ ] **Belum** | `PUT /api/classes/:id` | Edit info kelas (`admin` / `dosen` pemilik) | `class.controller.js`, `class.routes.js` |
 | [ ] **Belum** | `DELETE /api/classes/:id` | Hapus kelas (`admin` / `dosen` pemilik) | `class.controller.js`, `class.routes.js` |
 | [ ] **Belum** | `POST /api/classes/join` | Peserta gabung kelas pakai `{ kode_gabung }` | `class.controller.js`, `class.routes.js` |
+| [ ] **Belum** | `DELETE /api/classes/:id/leave` | Peserta keluar dari kelas yang diikuti | `class.controller.js`, `class.routes.js` |
 
 ---
 
@@ -68,7 +74,7 @@
 | Status | Method & Endpoint | Keterangan | File Terkait |
 | :--- | :--- | :--- | :--- |
 | [x] **OK** | `GET /api/packages` | Katalog paket (`?kategori=&search=`) — *perlu filter `visibility = 'public'` untuk v4.0* | `package.controller.js`, `package.routes.js` |
-| [x] **OK** | `GET /api/packages/:id` | Detail 1 paket + jumlah soal | `package.controller.js`, `package.routes.js` |
+| [x] **OK** | `GET /api/packages/:id` | Detail 1 paket + jumlah soal *(perlu tambah `attempts_used`, `max_attempts`, & status jadwal untuk ujian kelas)* | `package.controller.js`, `package.routes.js` |
 | [x] **OK** | `POST /api/packages` | Buat paket (`admin`) — *perlu update izin `dosen` + field `visibility`, `class_id`, jadwal, `max_attempts`, `show_discussion`* | `package.controller.js`, `package.routes.js` |
 | [x] **OK** | `PUT /api/packages/:id` | Update paket (`admin`) — *perlu update izin `dosen` pemilik & field v4.0* | `package.controller.js`, `package.routes.js` |
 | [x] **OK** | `DELETE /api/packages/:id` | Hapus paket (`admin`) — *perlu update izin `dosen` pemilik* | `package.controller.js`, `package.routes.js` |
@@ -84,6 +90,8 @@
 | Status | Method & Endpoint | Keterangan | File Terkait |
 | :--- | :--- | :--- | :--- |
 | [x] **OK** | `POST /api/packages/:id/start` | Mulai/lanjutkan ujian tanpa kunci jawaban — *perlu tambah validasi akses kelas `private`, jadwal (`start_time`/`end_time`), dan `max_attempts`* | `attempt.controller.js`, `package.routes.js` |
+| [ ] **Belum** | `GET /api/attempts/:id` | Ambil ulang sesi ujian aktif (soal tanpa kunci, jawaban tersimpan, `remaining_seconds`, `violation_count`) saat refresh halaman | `attempt.controller.js`, `attempt.routes.js` |
+| [ ] **Belum** | `GET /api/attempts/:id/time` | Sinkronisasi sisa waktu server (*heartbeat*) agar countdown timer akurat | `attempt.controller.js`, `attempt.routes.js` |
 | [x] **OK** | `PUT /api/attempts/:id/answer` | Auto-save jawaban & `is_doubtful` (idempoten `upsert`) | `attempt.controller.js`, `attempt.routes.js` |
 | [x] **OK** | `POST /api/attempts/:id/violation` | Catat pelanggaran fokus & *force auto-submit* di pelanggaran ke-3 | `attempt.controller.js`, `attempt.routes.js` |
 | [x] **OK** | `POST /api/attempts/:id/submit` | Submit ujian + validasi waktu server + hitung skor | `attempt.controller.js`, `attempt.routes.js` |
