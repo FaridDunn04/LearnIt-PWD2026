@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
+import { GoogleLogin } from '@react-oauth/google';
 import { BookOpen, Mail, Lock, Eye, EyeOff, ArrowRight, AlertCircle } from 'lucide-react';
 import { authService } from '../../services/auth.service';
 import { useAuthStore } from '../../store/useAuthStore';
@@ -15,6 +16,16 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
+
+  const redirectByRole = (role) => {
+    if (role === 'admin') {
+      navigate('/admin/dashboard', { replace: true });
+    } else if (role === 'dosen') {
+      navigate('/dosen/dashboard', { replace: true });
+    } else {
+      navigate('/', { replace: true });
+    }
+  };
 
   const handleChange = (e) => {
     setFormData((prev) => ({
@@ -42,16 +53,29 @@ export default function LoginPage() {
 
       const { token, user } = res.data;
       setAuth(user, token);
-
-      if (user.role === 'admin') {
-        navigate('/admin/dashboard', { replace: true });
-      } else {
-        navigate('/', { replace: true });
-      }
+      redirectByRole(user.role);
     } catch (error) {
       const msg =
         error.response?.data?.message ||
         'Gagal terhubung ke server. Pastikan backend sudah berjalan.';
+      setErrorMessage(msg);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleGoogleSuccess = async (credentialResponse) => {
+    setErrorMessage('');
+    setIsLoading(true);
+    try {
+      const res = await authService.googleAuth(credentialResponse.credential);
+      const { token, user } = res.data;
+      setAuth(user, token);
+      redirectByRole(user.role);
+    } catch (error) {
+      const msg =
+        error.response?.data?.message ||
+        'Login dengan Google gagal. Silakan coba lagi.';
       setErrorMessage(msg);
     } finally {
       setIsLoading(false);
@@ -158,6 +182,24 @@ export default function LoginPage() {
               {!isLoading && <ArrowRight className="w-4 h-4" />}
             </button>
           </form>
+
+          {/* Pembatas & Tombol Google */}
+          <div className="my-6 flex items-center gap-3">
+            <div className="h-px flex-1 bg-slate-200" />
+            <span className="text-xs font-medium text-ink-muted">atau</span>
+            <div className="h-px flex-1 bg-slate-200" />
+          </div>
+
+          <div className="flex justify-center">
+            <GoogleLogin
+              onSuccess={handleGoogleSuccess}
+              onError={() => setErrorMessage('Login dengan Google dibatalkan atau gagal.')}
+              shape="pill"
+              size="large"
+              width="320"
+              text="signin_with"
+            />
+          </div>
 
           <p className="mt-6 text-center text-xs sm:text-sm text-ink-muted">
             Belum punya akun LearnIt?{' '}

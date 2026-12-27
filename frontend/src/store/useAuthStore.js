@@ -10,6 +10,11 @@ export const useAuthStore = create((set) => ({
     set({ user, token });
   },
 
+  updateUser: (updatedUser) => {
+    localStorage.setItem('user', JSON.stringify(updatedUser));
+    set({ user: updatedUser });
+  },
+
   logout: () => {
     localStorage.removeItem('user');
     localStorage.removeItem('token');

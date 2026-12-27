@@ -11,6 +11,7 @@ import {
   RefreshCw,
   PlayCircle,
   Layers,
+  GraduationCap,
   Target,
   Award,
   ShieldCheck,
@@ -131,13 +132,20 @@ export default function UserDashboardPage() {
               Setiap paket soal dirancang menyerupai standar UTBK sesungguhnya. Pilih simulasi hari ini, kerjakan dengan fokus, dan evaluasi pembahasannya.
             </p>
 
-            <div className="mt-6">
+            <div className="mt-6 flex flex-wrap items-center gap-3">
               <Link
                 to="/packages"
                 className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white text-[#1B22A6] font-extrabold text-sm hover:bg-[#DEEDFF] transition shadow-lg shadow-black/10"
               >
                 Mulai Tryout Sekarang
                 <ArrowRight className="w-4 h-4" />
+              </Link>
+              <Link
+                to="/classes"
+                className="inline-flex items-center gap-2 px-6 py-3.5 rounded-full bg-white/15 border border-white/30 text-white font-extrabold text-sm hover:bg-white/25 transition backdrop-blur-md"
+              >
+                <GraduationCap className="w-4 h-4" />
+                Gabung Kelas
               </Link>
             </div>
           </div>
@@ -233,7 +241,7 @@ export default function UserDashboardPage() {
                 </div>
               </div>
               <Link
-                to={`/exam/${ongoingAttempt.package_id}`}
+                to={`/packages/${ongoingAttempt.package_id}`}
                 className="shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-[#1B22A6] text-white text-xs sm:text-sm font-extrabold hover:bg-[#456AFF] transition shadow-md shadow-[#1B22A6]/20"
               >
                 Lanjutkan Ujian

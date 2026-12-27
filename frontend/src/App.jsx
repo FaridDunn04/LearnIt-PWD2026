@@ -5,6 +5,10 @@ import RegisterPage from './pages/auth/RegisterPage';
 import UserDashboardPage from './pages/user/UserDashboardPage';
 import PackageCatalogPage from './pages/user/PackageCatalogPage';
 import PackageDetailPage from './pages/user/PackageDetailPage';
+import MyClassesPage from './pages/user/MyClassesPage';
+import ScoreHistoryPage from './pages/user/ScoreHistoryPage';
+import ProfilePage from './pages/user/ProfilePage';
+import FaqPage from './pages/user/FaqPage';
 import GuestRoute from './components/guards/GuestRoute';
 import ProtectedRoute from './components/guards/ProtectedRoute';
 import { useAuthStore } from './store/useAuthStore';
@@ -57,7 +61,7 @@ export default function App() {
           }
         />
 
-<Route
+        <Route
           path="/packages"
           element={
             <ProtectedRoute allowedRole="user">
@@ -70,6 +74,38 @@ export default function App() {
           element={
             <ProtectedRoute allowedRole="user">
               <PackageDetailPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/classes"
+          element={
+            <ProtectedRoute allowedRole="user">
+              <MyClassesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/history"
+          element={
+            <ProtectedRoute allowedRole="user">
+              <ScoreHistoryPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute allowedRole={null}>
+              <ProfilePage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/faq"
+          element={
+            <ProtectedRoute allowedRole={null}>
+              <FaqPage />
             </ProtectedRoute>
           }
         />

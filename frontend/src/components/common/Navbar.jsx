@@ -26,15 +26,15 @@ export default function Navbar() {
         }`}
       >
         <div className="flex justify-between items-center">
-          {/* Logo */}
-          <Link to="/" className="flex items-center gap-2.5 group shrink-0">
-            <div className="bg-primary group-hover:bg-primary-hover text-white p-2 rounded-full transition-all duration-300 group-hover:scale-110 group-hover:rotate-[-4deg] shadow-xs">
+          {/* Logo (Non-clickable) */}
+          <div className="flex items-center gap-2.5 shrink-0 select-none">
+            <div className="bg-primary text-white p-2 rounded-full shadow-xs">
               <BookOpen className="w-4 h-4" />
             </div>
-            <span className="text-xl font-extrabold text-ink tracking-tight group-hover:text-primary transition-colors duration-200">
+            <span className="text-xl font-extrabold text-ink tracking-tight">
               Learn<span className="text-primary-hover">It</span>
             </span>
-          </Link>
+          </div>
 
           {/* Menu Tengah */}
           <div className="hidden md:flex items-center gap-1.5 text-sm font-semibold text-ink-muted">
