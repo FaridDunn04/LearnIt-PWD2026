@@ -1,6 +1,6 @@
 const crypto = require('crypto');
 const prisma = require('../config/database');
-const { successResponse } = require('../utils/response.util');
+const { successResponse, errorResponse } = require('../utils/response.util');
 
 const generateRandomCode = () => {
   const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
@@ -76,7 +76,141 @@ const createClass = async (req, res, next) => {
   }
 };
 
+const getClassById = async (req, res, next) => {
+  try {
+    const classId = BigInt(req.params.id);
+    const userId = BigInt(req.user.id);
+    const { role } = req.user;
+
+    const baseClass = await prisma.class.findUnique({
+      where: { id: classId },
+      select: { id: true, created_by: true },
+    });
+
+    if (!baseClass) {
+      return errorResponse(res, 404, 'Kelas tidak ditemukan.');
+    }
+
+    if (role === 'dosen' && baseClass.created_by !== userId) {
+      return errorResponse(res, 403, 'Akses ditolak. Anda bukan pengajar kelas ini.');
+    }
+
+    if (role === 'user') {
+      const membership = await prisma.classMember.findUnique({
+        where: {
+          class_id_user_id: {
+            class_id: classId,
+            user_id: userId,
+          },
+        },
+        select: { id: true },
+      });
+
+      if (!membership) {
+        return errorResponse(res, 403, 'Akses ditolak. Anda belum bergabung di kelas ini.');
+      }
+
+      const studentClass = await prisma.class.findUnique({
+        where: { id: classId },
+        include: {
+          creator: { select: { id: true, nama: true } },
+          packages: {
+            where: { is_published: true },
+            orderBy: { created_at: 'desc' },
+            include: {
+              _count: { select: { questions: true } },
+              attempts: {
+                where: { user_id: userId },
+                select: {
+                  id: true,
+                  status: true,
+                  skor: true,
+                  waktu_mulai: true,
+                  waktu_selesai: true,
+                },
+                orderBy: { created_at: 'desc' },
+              },
+            },
+          },
+        },
+      });
+
+      return successResponse(res, 200, 'Berhasil mengambil detail kelas.', studentClass);
+    }
+
+    const detailClass = await prisma.class.findUnique({
+      where: { id: classId },
+      include: {
+        creator: { select: { id: true, nama: true, email: true } },
+        members: {
+          orderBy: { joined_at: 'desc' },
+          include: {
+            user: { select: { id: true, nama: true, email: true } },
+          },
+        },
+        packages: {
+          orderBy: { created_at: 'desc' },
+          include: {
+            _count: { select: { questions: true, attempts: true } },
+            attempts: {
+              select: {
+                id: true,
+                status: true,
+                skor: true,
+                violation_count: true,
+                termination_reason: true,
+                waktu_mulai: true,
+                waktu_selesai: true,
+                user: { select: { id: true, nama: true, email: true } },
+              },
+              orderBy: { created_at: 'desc' },
+            },
+          },
+        },
+      },
+    });
+
+    return successResponse(res, 200, 'Berhasil mengambil detail kelas.', detailClass);
+  } catch (error) {
+    next(error);
+  }
+};
+
+const updateClass = async (req, res, next) => {
+  try {
+    const classId = BigInt(req.params.id);
+    const { nama_kelas, deskripsi } = req.body;
+
+    const existing = await prisma.class.findUnique({
+      where: { id: classId },
+      select: { id: true, created_by: true },
+    });
+
+    if (!existing) {
+      return errorResponse(res, 404, 'Kelas tidak ditemukan.');
+    }
+
+    if (req.user.role === 'dosen' && existing.created_by !== BigInt(req.user.id)) {
+      return errorResponse(res, 403, 'Akses ditolak. Anda bukan pemilik kelas ini.');
+    }
+
+    const updated = await prisma.class.update({
+      where: { id: classId },
+      data: {
+        nama_kelas: nama_kelas.trim(),
+        deskripsi: deskripsi ? deskripsi.trim() : null,
+      },
+    });
+
+    return successResponse(res, 200, 'Kelas berhasil diperbarui.', updated);
+  } catch (error) {
+    next(error);
+  }
+};
+
 module.exports = {
   getClasses,
   createClass,
+  getClassById,
+  updateClass,
 };

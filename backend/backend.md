@@ -61,8 +61,8 @@
 | :--- | :--- | :--- | :--- |
 | [x] **OK** | `GET /api/classes` | Daftar kelas (`admin`: semua, `dosen`: miliknya, `user`: diikuti) | `class.controller.js`, `class.routes.js` |
 | [x] **OK** | `POST /api/classes` | Buat kelas baru + generate `kode_gabung` unik | `class.controller.js`, `class.routes.js` |
-| [ ] **Belum** | `GET /api/classes/:id` | Detail kelas, paket ujian, anggota & rekap nilai | `class.controller.js`, `class.routes.js` |
-| [ ] **Belum** | `PUT /api/classes/:id` | Edit info kelas (`admin` / `dosen` pemilik) | `class.controller.js`, `class.routes.js` |
+| [X] **OK** | `GET /api/classes/:id` | Detail kelas, paket ujian, anggota & rekap nilai | `class.controller.js`, `class.routes.js` |
+| [X] **OK** | `PUT /api/classes/:id` | Edit info kelas (`admin` / `dosen` pemilik) | `class.controller.js`, `class.routes.js` |
 | [ ] **Belum** | `DELETE /api/classes/:id` | Hapus kelas (`admin` / `dosen` pemilik) | `class.controller.js`, `class.routes.js` |
 | [ ] **Belum** | `POST /api/classes/join` | Peserta gabung kelas pakai `{ kode_gabung }` | `class.controller.js`, `class.routes.js` |
 | [ ] **Belum** | `DELETE /api/classes/:id/leave` | Peserta keluar dari kelas yang diikuti | `class.controller.js`, `class.routes.js` |

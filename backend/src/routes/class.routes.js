@@ -1,8 +1,8 @@
 const express = require('express');
-const { getClasses, createClass } = require('../controllers/class.controller');
+const { getClasses, createClass, getClassById, updateClass } = require('../controllers/class.controller');
 const authenticate = require('../middlewares/auth.middleware');
 const authorizeRole = require('../middlewares/role.middleware');
-const { validateBody } = require('../middlewares/validate.middleware');
+const { validateBody, validateIdParam } = require('../middlewares/validate.middleware');
 
 const router = express.Router();
 
@@ -16,5 +16,7 @@ const validateClass = (body) => {
 
 router.get('/', authenticate, authorizeRole('admin', 'dosen', 'user'), getClasses);
 router.post('/', authenticate, authorizeRole('admin', 'dosen'), validateBody(validateClass), createClass);
+router.get('/:id', validateIdParam, authenticate, authorizeRole('admin', 'dosen', 'user'), getClassById);
+router.put('/:id', validateIdParam, authenticate, authorizeRole('admin', 'dosen'), validateBody(validateClass), updateClass);
 
 module.exports = router;
