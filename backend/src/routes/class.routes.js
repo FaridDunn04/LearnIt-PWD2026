@@ -6,6 +6,7 @@ const {
   updateClass,
   deleteClass,
   joinClass,
+  leaveClass,
 } = require('../controllers/class.controller');
 const authenticate = require('../middlewares/auth.middleware');
 const authorizeRole = require('../middlewares/role.middleware');
@@ -34,6 +35,7 @@ router.post('/', authenticate, authorizeRole('admin', 'dosen'), validateBody(val
 router.post('/join', authenticate, authorizeRole('user'), validateBody(validateJoinClass), joinClass);
 router.get('/:id', validateIdParam, authenticate, authorizeRole('admin', 'dosen', 'user'), getClassById);
 router.put('/:id', validateIdParam, authenticate, authorizeRole('admin', 'dosen'), validateBody(validateClass), updateClass);
+router.delete('/:id/leave', validateIdParam, authenticate, authorizeRole('user'), leaveClass);
 router.delete('/:id', validateIdParam, authenticate, authorizeRole('admin', 'dosen'), deleteClass);
 
 module.exports = router;

@@ -281,6 +281,43 @@ const joinClass = async (req, res, next) => {
   }
 };
 
+const leaveClass = async (req, res, next) => {
+  try {
+    const classId = BigInt(req.params.id);
+    const userId = BigInt(req.user.id);
+
+    const targetClass = await prisma.class.findUnique({
+      where: { id: classId },
+      select: { id: true, nama_kelas: true },
+    });
+
+    if (!targetClass) {
+      return errorResponse(res, 404, 'Kelas tidak ditemukan.');
+    }
+
+    const membership = await prisma.classMember.findUnique({
+      where: {
+        class_id_user_id: {
+          class_id: classId,
+          user_id: userId,
+        },
+      },
+      select: { id: true },
+    });
+
+    if (!membership) {
+      return errorResponse(res, 404, 'Anda belum bergabung di kelas ini.');
+    }
+
+    await prisma.classMember.delete({
+      where: { id: membership.id },
+    });
+
+    return successResponse(res, 200, `Berhasil keluar dari kelas ${targetClass.nama_kelas}.`);
+  } catch (error) {
+    next(error);
+  }
+};
 
 module.exports = {
   getClasses,
@@ -289,4 +326,5 @@ module.exports = {
   updateClass,
   deleteClass,
   joinClass,
+  leaveClass,
 };

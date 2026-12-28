@@ -12,7 +12,7 @@
 - [x] **OK** — 9 Model Database di `schema.prisma` (`User`, `EmailVerification`, `Class`, `ClassMember`, `Package`, `Question`, `Option`, `Attempt`, `AttemptAnswer`)
 - [x] **OK** — Migrasi database ke PostgreSQL (`prisma/migrations/`)
 - [x] **OK** — Data Seeder (`prisma/seed.js`) untuk admin, peserta, dan contoh paket SNBT
-- [ ] **Belum** — Tambah data seeder v4.0 di `seed.js` (akun `dosen`, kelas `PWD-8X9K`, paket ujian privat) *(jika diperlukan untuk uji coba kelas)*
+- [X] **OK** — Tambah data seeder v4.0 di `seed.js` (akun `dosen`, kelas `PWD-8X9K`, paket ujian privat) *(jika diperlukan untuk uji coba kelas)*
 
 ---
 
