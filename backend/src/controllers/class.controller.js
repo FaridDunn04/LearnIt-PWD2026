@@ -208,9 +208,85 @@ const updateClass = async (req, res, next) => {
   }
 };
 
+const deleteClass = async (req, res, next) => {
+  try {
+    const classId = BigInt(req.params.id);
+
+    const existing = await prisma.class.findUnique({
+      where: { id: classId },
+      select: { id: true, created_by: true },
+    });
+
+    if (!existing) {
+      return errorResponse(res, 404, 'Kelas tidak ditemukan.');
+    }
+
+    if (req.user.role === 'dosen' && existing.created_by !== BigInt(req.user.id)) {
+      return errorResponse(res, 403, 'Akses ditolak. Anda bukan pemilik kelas ini.');
+    }
+
+    await prisma.class.delete({
+      where: { id: classId },
+    });
+
+    return successResponse(res, 200, 'Kelas berhasil dihapus.');
+  } catch (error) {
+    next(error);
+  }
+};
+
+const joinClass = async (req, res, next) => {
+  try {
+    const kodeGabung = req.body.kode_gabung.trim().toUpperCase();
+    const userId = BigInt(req.user.id);
+
+    const targetClass = await prisma.class.findUnique({
+      where: { kode_gabung: kodeGabung },
+      select: { id: true, nama_kelas: true, deskripsi: true, kode_gabung: true },
+    });
+
+    if (!targetClass) {
+      return errorResponse(res, 404, 'Kode gabung tidak ditemukan.');
+    }
+
+    const alreadyJoined = await prisma.classMember.findUnique({
+      where: {
+        class_id_user_id: {
+          class_id: targetClass.id,
+          user_id: userId,
+        },
+      },
+      select: { id: true },
+    });
+
+    if (alreadyJoined) {
+      return errorResponse(res, 409, 'Anda sudah bergabung di kelas ini.');
+    }
+
+    const membership = await prisma.classMember.create({
+      data: {
+        class_id: targetClass.id,
+        user_id: userId,
+      },
+      include: {
+        class: {
+          select: { id: true, nama_kelas: true, deskripsi: true, kode_gabung: true },
+        },
+      },
+    });
+
+    return successResponse(res, 201, `Berhasil bergabung ke kelas ${targetClass.nama_kelas}.`, membership);
+  } catch (error) {
+    next(error);
+  }
+};
+
+
 module.exports = {
   getClasses,
   createClass,
   getClassById,
   updateClass,
+  deleteClass,
+  joinClass,
 };
