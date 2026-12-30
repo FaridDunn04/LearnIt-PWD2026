@@ -9,12 +9,14 @@ export default function ProtectedRoute({ children, allowedRole = 'user' }) {
   }
 
   if (allowedRole && user.role !== allowedRole) {
-    return (
-      <Navigate
-        to={user.role === 'admin' ? '/admin/dashboard' : '/dashboard'}
-        replace
-      />
-    );
+    const redirectPath =
+      user.role === 'admin'
+        ? '/admin/dashboard'
+        : user.role === 'dosen'
+        ? '/dosen/dashboard'
+        : '/dashboard';
+
+    return <Navigate to={redirectPath} replace />;
   }
 
   return children;

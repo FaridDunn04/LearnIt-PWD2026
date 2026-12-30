@@ -17,7 +17,7 @@ const { startAttempt } = require('../controllers/attempt.controller');
 
 const router = express.Router();
 
-const VALID_KATEGORI = ['TPS', 'Literasi', 'Campuran'];
+const VALID_KATEGORI = ['TPS', 'Literasi', 'Campuran', 'Akademik'];
 const VALID_LABELS = ['A', 'B', 'C', 'D', 'E'];
 
 const validatePackage = (body) => {
@@ -26,7 +26,7 @@ const validatePackage = (body) => {
         errors.push('Judul paket wajib diisi.');
     }
     if (!body.kategori || !VALID_KATEGORI.includes(body.kategori)) {
-        errors.push('Kategori harus TPS, Literasi, atau Campuran.');
+        errors.push('Kategori harus TPS, Literasi, Campuran, atau Akademik.');
     }
     if (!body.durasi_menit || Number(body.durasi_menit) <= 0) {
         errors.push('Durasi menit harus lebih dari 0.');
@@ -49,11 +49,15 @@ const validateCreateQuestion = (body) => {
         errors.push('Opsi jawaban wajib berjumlah 5 (A sampai E).');
     } else {
         const hasInvalidOption = body.options.some(
-            (opt) =>
-                !opt.label ||
-                !VALID_LABELS.includes(String(opt.label).toUpperCase()) ||
-                !opt.teks ||
-                !String(opt.teks).trim()
+            (opt) => {
+                const teks = opt.teks ?? opt.teks_opsi;
+                return (
+                    !opt.label ||
+                    !VALID_LABELS.includes(String(opt.label).toUpperCase()) ||
+                    !teks ||
+                    !String(teks).trim()
+                );
+            }
         );
         if (hasInvalidOption) {
             errors.push('Setiap opsi wajib memiliki label (A-E) dan teks.');
@@ -66,14 +70,14 @@ const validateCreateQuestion = (body) => {
 router.get('/', getPackages);
 router.get('/:id', validateIdParam, getPackageById);
 
-// Manajemen paket (Admin)
-router.post('/', authenticate, authorizeRole('admin'), validateBody(validatePackage), createPackage);
-router.put('/:id', validateIdParam, authenticate, authorizeRole('admin'), validateBody(validatePackage), updatePackage);
-router.delete('/:id', validateIdParam, authenticate, authorizeRole('admin'), deletePackage);
+// Manajemen paket (Admin & Dosen)
+router.post('/', authenticate, authorizeRole('admin', 'dosen'), validateBody(validatePackage), createPackage);
+router.put('/:id', validateIdParam, authenticate, authorizeRole('admin', 'dosen'), validateBody(validatePackage), updatePackage);
+router.delete('/:id', validateIdParam, authenticate, authorizeRole('admin', 'dosen'), deletePackage);
 
-// Bank soal dalam paket (Admin)
-router.get('/:id/questions', validateIdParam, authenticate, authorizeRole('admin'), getQuestionsByPackage);
-router.post('/:id/questions', validateIdParam, authenticate, authorizeRole('admin'), validateBody(validateCreateQuestion), createQuestion);
+// Bank soal dalam paket (Admin & Dosen)
+router.get('/:id/questions', validateIdParam, authenticate, authorizeRole('admin', 'dosen'), getQuestionsByPackage);
+router.post('/:id/questions', validateIdParam, authenticate, authorizeRole('admin', 'dosen'), validateBody(validateCreateQuestion), createQuestion);
 
 router.post('/:id/start', validateIdParam, authenticate, authorizeRole('user'), startAttempt);
 
