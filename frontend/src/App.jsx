@@ -9,6 +9,10 @@ import MyClassesPage from './pages/user/MyClassesPage';
 import ScoreHistoryPage from './pages/user/ScoreHistoryPage';
 import ProfilePage from './pages/user/ProfilePage';
 import FaqPage from './pages/user/FaqPage';
+import AdminDashboardPage from './pages/admin/AdminDashboardPage';
+import ManagePackagesPage from './pages/admin/ManagePackagesPage';
+import ManageUsersPage from './pages/admin/ManageUsersPage'; 
+import ManageQuestionsPage from './pages/admin/ManageQuestionsPage';
 import GuestRoute from './components/guards/GuestRoute';
 import ProtectedRoute from './components/guards/ProtectedRoute';
 import { useAuthStore } from './store/useAuthStore';
@@ -106,6 +110,39 @@ export default function App() {
           element={
             <ProtectedRoute allowedRole={null}>
               <FaqPage />
+            </ProtectedRoute>
+          }
+        />
+
+        <Route
+          path="/admin/dashboard"
+          element={
+            <ProtectedRoute allowedRole="admin">
+              <AdminDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/packages"
+          element={
+            <ProtectedRoute allowedRole="admin">
+              <ManagePackagesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/packages/:id/questions"
+          element={
+            <ProtectedRoute allowedRole="admin">
+              <ManageQuestionsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/admin/users"
+          element={
+            <ProtectedRoute allowedRole="admin">
+              <ManageUsersPage />
             </ProtectedRoute>
           }
         />
