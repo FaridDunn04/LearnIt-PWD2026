@@ -7,6 +7,8 @@ import {
   AlertCircle,
   RefreshCw,
   KeyRound,
+  PlusCircle,
+  CheckCircle2,
 } from 'lucide-react';
 import { classService } from '../../services/class.service';
 import UserLayout from '../../components/layouts/UserLayout';
@@ -28,8 +30,12 @@ const CARD_THEMES = [
 
 export default function MyClassesPage() {
   const [classes, setClasses] = useState([]);
-  const [status, setStatus] = useState('loading'); // 'loading' | 'success' | 'error'
+  const [status, setStatus] = useState('loading');
   const [errorMessage, setErrorMessage] = useState('');
+
+  const [joinCode, setJoinCode] = useState('');
+  const [isJoining, setIsJoining] = useState(false);
+  const [joinFeedback, setJoinFeedback] = useState({ type: '', message: '' });
 
   const fetchClasses = async () => {
     setStatus('loading');
@@ -51,19 +57,96 @@ export default function MyClassesPage() {
     fetchClasses();
   }, []);
 
+  const handleJoinClass = async (e) => {
+    e.preventDefault();
+    const cleaned = joinCode.trim().toUpperCase();
+    if (!cleaned) {
+      setJoinFeedback({
+        type: 'error',
+        message: 'Masukkan kode gabung kelas terlebih dahulu.',
+      });
+      return;
+    }
+
+    setIsJoining(true);
+    setJoinFeedback({ type: '', message: '' });
+    try {
+      const res = await classService.joinClass(cleaned);
+      setJoinFeedback({
+        type: 'success',
+        message: res.message || 'Berhasil bergabung ke kelas!',
+      });
+      setJoinCode('');
+      await fetchClasses();
+    } catch (err) {
+      setJoinFeedback({
+        type: 'error',
+        message:
+          err.response?.data?.message ||
+          'Kode gabung tidak valid atau kamu sudah terdaftar di kelas tersebut.',
+      });
+    } finally {
+      setIsJoining(false);
+    }
+  };
+
   return (
     <UserLayout>
-      {/* Header Halaman */}
-      <section className="mb-8">
-        <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[#1B22A6] bg-[#DEEDFF] px-3.5 py-1 rounded-full mb-3">
-          Ruang Kelas Akademik
-        </span>
-        <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight">
-          Kelas Saya
-        </h1>
-        <p className="text-sm sm:text-base text-slate-500 mt-1.5 max-w-2xl">
-          Daftar kelas ujian atau mata kuliah yang sedang kamu ikuti beserta informasi pengajar dan paket ujian di dalamnya.
-        </p>
+      {/* Header Halaman + Form Gabung Kelas */}
+      <section className="mb-8 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
+        <div>
+          <span className="inline-block text-xs font-extrabold uppercase tracking-wider text-[#1B22A6] bg-[#DEEDFF] px-3.5 py-1 rounded-full mb-3">
+            Ruang Kelas Akademik
+          </span>
+          <h1 className="text-3xl sm:text-4xl font-extrabold text-[#0F172A] tracking-tight">
+            Kelas Saya
+          </h1>
+          <p className="text-sm sm:text-base text-slate-500 mt-1.5 max-w-2xl">
+            Daftar kelas ujian atau mata kuliah yang sedang kamu ikuti beserta informasi pengajar dan paket ujian di dalamnya.
+          </p>
+        </div>
+
+        {/* Form Gabung Kelas */}
+        <div className="bg-white rounded-3xl border border-slate-200/80 shadow-xs p-4 sm:p-5 w-full lg:max-w-md">
+          <form onSubmit={handleJoinClass} className="flex flex-col sm:flex-row gap-2.5">
+            <div className="relative flex-1">
+              <KeyRound className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none" />
+              <input
+                type="text"
+                value={joinCode}
+                onChange={(e) => setJoinCode(e.target.value.toUpperCase())}
+                placeholder="Kode kelas (cth: PWD-8X9K)"
+                disabled={isJoining}
+                className="w-full pl-10 pr-4 py-2.5 rounded-full bg-[#F7FAFF] border border-slate-200 text-sm font-bold text-[#0F172A] placeholder:font-medium placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#456AFF]/40 focus:border-[#456AFF] transition"
+              />
+            </div>
+            <button
+              type="submit"
+              disabled={isJoining || !joinCode.trim()}
+              className="inline-flex items-center justify-center gap-1.5 px-5 py-2.5 rounded-full bg-gradient-to-r from-[#1B22A6] to-[#456AFF] text-white text-sm font-extrabold shadow-md shadow-[#1B22A6]/20 hover:opacity-95 disabled:opacity-50 disabled:cursor-not-allowed transition cursor-pointer whitespace-nowrap"
+            >
+              <PlusCircle className="w-4 h-4" />
+              {isJoining ? 'Proses...' : 'Gabung Kelas'}
+            </button>
+          </form>
+
+          {joinFeedback.message && (
+            <div
+              className={`mt-3 px-3.5 py-2 rounded-2xl text-xs font-bold flex items-center gap-2 ${
+                joinFeedback.type === 'success'
+                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                  : 'bg-rose-50 text-rose-600 border border-rose-200'
+              }`}
+            >
+              {joinFeedback.type === 'success' ? (
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+              ) : (
+                <AlertCircle className="w-4 h-4 shrink-0" />
+              )}
+              <span>{joinFeedback.message}</span>
+            </div>
+          )}
+        </div>
       </section>
 
       {/* State: Loading */}
@@ -110,7 +193,7 @@ export default function MyClassesPage() {
             Belum Ada Kelas yang Diikuti
           </h3>
           <p className="text-sm text-slate-500 mt-1.5 max-w-md mx-auto">
-            Kamu belum tergabung ke kelas mana pun. Minta kode gabung kelas kepada dosen pengampu untuk mengakses ujian kelas privat.
+            Kamu belum tergabung ke kelas mana pun. Masukkan kode gabung kelas dari dosen pengampu di kolom atas untuk mengakses ujian kelas privat.
           </p>
         </div>
       )}

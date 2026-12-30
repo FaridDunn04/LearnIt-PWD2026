@@ -11,6 +11,7 @@ import {
   RefreshCw,
   ArrowRight,
   Calendar,
+  BookOpenCheck,
 } from 'lucide-react';
 import { attemptService } from '../../services/attempt.service';
 import UserLayout from '../../components/layouts/UserLayout';
@@ -140,7 +141,8 @@ export default function ScoreHistoryPage() {
                   <th className="py-4 px-4">Statistik Jawaban</th>
                   <th className="py-4 px-4">Pelanggaran</th>
                   <th className="py-4 px-4">Status Selesai</th>
-                  <th className="py-4 px-6 text-right">Skor Akhir</th>
+                  <th className="py-4 px-4 text-right">Skor Akhir</th>
+                  <th className="py-4 px-6 text-right">Aksi</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100 text-sm">
@@ -199,11 +201,21 @@ export default function ScoreHistoryPage() {
                       {REASON_LABELS[item.termination_reason] || 'Selesai'}
                     </td>
 
-                    <td className="py-4 px-6 text-right whitespace-nowrap">
+                    <td className="py-4 px-4 text-right whitespace-nowrap">
                       <span className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-full bg-[#FFFCDE] border border-amber-200 text-[#1B22A6] font-extrabold text-sm">
                         <Trophy className="w-3.5 h-3.5 text-amber-500" />
                         {Number(item.skor || 0).toFixed(2)}
                       </span>
+                    </td>
+
+                    <td className="py-4 px-6 text-right whitespace-nowrap">
+                      <Link
+                        to={`/attempts/${item.id}/result`}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-full bg-[#DEEDFF] text-[#1B22A6] text-xs font-extrabold hover:bg-[#1B22A6] hover:text-white transition"
+                      >
+                        <BookOpenCheck className="w-3.5 h-3.5" />
+                        Pembahasan
+                      </Link>
                     </td>
                   </tr>
                 ))}

@@ -5,6 +5,8 @@ import RegisterPage from './pages/auth/RegisterPage';
 import UserDashboardPage from './pages/user/UserDashboardPage';
 import PackageCatalogPage from './pages/user/PackageCatalogPage';
 import PackageDetailPage from './pages/user/PackageDetailPage';
+import ExamRoomPage from './pages/user/ExamRoomPage';
+import ExamResultPage from './pages/user/ExamResultPage';
 import MyClassesPage from './pages/user/MyClassesPage';
 import ScoreHistoryPage from './pages/user/ScoreHistoryPage';
 import ProfilePage from './pages/user/ProfilePage';
@@ -78,6 +80,22 @@ export default function App() {
           element={
             <ProtectedRoute allowedRole="user">
               <PackageDetailPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/exam/:id"
+          element={
+            <ProtectedRoute allowedRole="user">
+              <ExamRoomPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/attempts/:attemptId/result"
+          element={
+            <ProtectedRoute allowedRole="user">
+              <ExamResultPage />
             </ProtectedRoute>
           }
         />
