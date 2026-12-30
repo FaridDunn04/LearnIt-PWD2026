@@ -15,6 +15,11 @@ import AdminDashboardPage from './pages/admin/AdminDashboardPage';
 import ManagePackagesPage from './pages/admin/ManagePackagesPage';
 import ManageUsersPage from './pages/admin/ManageUsersPage'; 
 import ManageQuestionsPage from './pages/admin/ManageQuestionsPage';
+import DosenDashboardPage from './pages/dosen/DosenDashboardPage';
+import ManageClassesPage from './pages/dosen/ManageClassesPage';
+import ClassDetailPage from './pages/dosen/ClassDetailPage';
+import DosenQuestionsPage from './pages/dosen/DosenQuestionsPage';
+import DosenQuestionFormPage from './pages/dosen/DosenQuestionFormPage';
 import GuestRoute from './components/guards/GuestRoute';
 import ProtectedRoute from './components/guards/ProtectedRoute';
 import { useAuthStore } from './store/useAuthStore';
@@ -161,6 +166,56 @@ export default function App() {
           element={
             <ProtectedRoute allowedRole="admin">
               <ManageUsersPage />
+            </ProtectedRoute>
+          }
+        />
+
+        {/* Route Khusus Dosen */}
+        <Route
+          path="/dosen/dashboard"
+          element={
+            <ProtectedRoute allowedRole="dosen">
+              <DosenDashboardPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dosen/classes"
+          element={
+            <ProtectedRoute allowedRole="dosen">
+              <ManageClassesPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dosen/classes/:id"
+          element={
+            <ProtectedRoute allowedRole="dosen">
+              <ClassDetailPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dosen/packages/:id/questions"
+          element={
+            <ProtectedRoute allowedRole="dosen">
+              <DosenQuestionsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dosen/packages/:id/questions/new"
+          element={
+            <ProtectedRoute allowedRole="dosen">
+              <DosenQuestionFormPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/dosen/packages/:id/questions/:questionId/edit"
+          element={
+            <ProtectedRoute allowedRole="dosen">
+              <DosenQuestionFormPage />
             </ProtectedRoute>
           }
         />

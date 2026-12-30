@@ -42,7 +42,8 @@ export default function MyClassesPage() {
     setErrorMessage('');
     try {
       const res = await classService.getClasses();
-      setClasses(Array.isArray(res.data) ? res.data : []);
+      const list = Array.isArray(res) ? res : res?.data ?? [];
+      setClasses(list);
       setStatus('success');
     } catch (err) {
       setErrorMessage(

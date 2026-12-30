@@ -38,7 +38,7 @@ const validateUpdateQuestion = (body) => {
     return errors;
 };
 
-router.put('/:id', validateIdParam, authenticate, authorizeRole('admin'), validateBody(validateUpdateQuestion), updateQuestion);
-router.delete('/:id', validateIdParam, authenticate, authorizeRole('admin'), deleteQuestion);
+router.put('/:id', validateIdParam, authenticate, authorizeRole('admin', 'dosen'), /* ...middleware validasi..., */ updateQuestion);
+router.delete('/:id', validateIdParam, authenticate, authorizeRole('admin', 'dosen'), deleteQuestion);
 
 module.exports = router;

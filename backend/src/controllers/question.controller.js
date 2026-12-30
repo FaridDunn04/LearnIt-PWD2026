@@ -7,11 +7,15 @@ const getQuestionsByPackage = async (req, res, next) => {
 
     const pkg = await prisma.package.findUnique({
       where: { id: packageId },
-      select: { id: true, judul: true },
+      select: { id: true, judul: true, created_by: true },
     });
 
     if (!pkg) {
       return errorResponse(res, 404, 'Paket tryout tidak ditemukan.');
+    }
+
+    if (req.user.role === 'dosen' && pkg.created_by !== BigInt(req.user.id)) {
+      return errorResponse(res, 403, 'Akses ditolak. Anda bukan pemilik paket ini.');
     }
 
     const questions = await prisma.question.findMany({
@@ -37,11 +41,15 @@ const createQuestion = async (req, res, next) => {
 
     const pkg = await prisma.package.findUnique({
       where: { id: packageId },
-      select: { id: true },
+      select: { id: true, created_by: true },
     });
 
     if (!pkg) {
       return errorResponse(res, 404, 'Paket tryout tidak ditemukan.');
+    }
+
+    if (req.user.role === 'dosen' && pkg.created_by !== BigInt(req.user.id)) {
+      return errorResponse(res, 403, 'Akses ditolak. Anda bukan pemilik paket ini.');
     }
 
     const question = await prisma.question.create({
@@ -55,7 +63,7 @@ const createQuestion = async (req, res, next) => {
         options: {
           create: options.map((opt) => ({
             label: opt.label.toUpperCase(),
-            teks: opt.teks.trim(),
+            teks: (opt.teks ?? opt.teks_opsi ?? '').trim(),
           })),
         },
       },
@@ -77,6 +85,23 @@ const updateQuestion = async (req, res, next) => {
     const questionId = BigInt(req.params.id);
     const { nomor_urut, pertanyaan, kunci_jawaban, pembahasan, bobot, options } = req.body;
 
+    const existing = await prisma.question.findUnique({
+      where: { id: questionId },
+      include: {
+        package: {
+          select: { created_by: true },
+        },
+      },
+    });
+
+    if (!existing) {
+      return errorResponse(res, 404, 'Soal tidak ditemukan.');
+    }
+
+    if (req.user.role === 'dosen' && existing.package.created_by !== BigInt(req.user.id)) {
+      return errorResponse(res, 403, 'Akses ditolak. Anda bukan pemilik paket ini.');
+    }
+
     const updated = await prisma.$transaction(async (tx) => {
       if (Array.isArray(options) && options.length > 0) {
         await tx.option.deleteMany({
@@ -97,7 +122,7 @@ const updateQuestion = async (req, res, next) => {
                 options: {
                   create: options.map((opt) => ({
                     label: opt.label.toUpperCase(),
-                    teks: opt.teks.trim(),
+                    teks: (opt.teks ?? opt.teks_opsi ?? '').trim(),
                   })),
                 },
               }
@@ -120,6 +145,23 @@ const updateQuestion = async (req, res, next) => {
 const deleteQuestion = async (req, res, next) => {
   try {
     const questionId = BigInt(req.params.id);
+
+    const existing = await prisma.question.findUnique({
+      where: { id: questionId },
+      include: {
+        package: {
+          select: { created_by: true },
+        },
+      },
+    });
+
+    if (!existing) {
+      return errorResponse(res, 404, 'Soal tidak ditemukan.');
+    }
+
+    if (req.user.role === 'dosen' && existing.package.created_by !== BigInt(req.user.id)) {
+      return errorResponse(res, 403, 'Akses ditolak. Anda bukan pemilik paket ini.');
+    }
 
     await prisma.question.delete({
       where: { id: questionId },
